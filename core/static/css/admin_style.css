@@ -1,0 +1,10 @@
+/* 1. 针对表格里的所有链接 (th 和 td 里的 a 标签) */
+#result_list th a, 
+#result_list td a,
+.results a {
+    text-decoration: none !important; /* 强制去掉下划线 */
+    border-bottom: none !important;   /* 有些版本是用边框模拟的，也去掉 */
+    background-image: none !important; /* 防止用背景图做下划线 */
+}
+
+

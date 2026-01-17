@@ -1,0 +1,15 @@
+# 虚拟环境（必加）
+venv/
+env/
+.venv/
+# Python 缓存文件
+__pycache__/
+*.pyc
+# Django 数据库/日志
+db.sqlite3
+db.sqlite3-journal
+*.log
+media/
+# 系统文件
+.DS_Store
+Thumbs.db
