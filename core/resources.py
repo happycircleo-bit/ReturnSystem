@@ -66,9 +66,10 @@ class StoreResource(resources.ModelResource):
     manager_id = fields.Field(attribute='manager_id', column_name='店长ID')
     manager_name = fields.Field(attribute='manager_name', column_name='店长姓名')
     pickup_address = fields.Field(attribute='pickup_address', column_name='门店提货地址')
-
+    manager_phone = fields.Field(attribute='manager_phone', column_name='店长手机'  # 导出时显示的中文名称
+    )
     class Meta:
         model = Store
         import_id_fields = ('store_code',)
         exclude = ('id',)
-        export_order = ('store_code', 'name', 'platform', 'branch', 'director', 'manager_id', 'manager_name', 'pickup_address')
+        export_order = ('store_code', 'name', 'platform', 'branch', 'director', 'manager_id', 'manager_name', 'manager_phone','pickup_address',)
