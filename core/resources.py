@@ -1,5 +1,5 @@
 from import_export import resources, fields
-from .models import Product, Store
+from .models import Product, ReturnOrder, Store
 import uuid 
 
 # --- 1. 产品导入/导出配置 ---
@@ -73,3 +73,29 @@ class StoreResource(resources.ModelResource):
         import_id_fields = ('store_code',)
         exclude = ('id',)
         export_order = ('store_code', 'name', 'platform', 'branch', 'director', 'manager_id', 'manager_name', 'manager_phone','pickup_address',)
+
+# --- 3. 售后登记导出配置 ---
+class ReturnOrderResource(resources.ModelResource):
+    # 如果需要导出关联字段的详细信息，可以使用 field__field 语法
+    order_no = fields.Field(attribute='order_no', column_name='线下售后单号')
+    create_time = fields.Field(attribute='create_time', column_name='提交时间')
+    
+    # 关联导出：导出产品名称和门店名称
+    product_name = fields.Field(attribute='product__name', column_name='退货商品')
+    store_name = fields.Field(attribute='store__name', column_name='退货门店')
+    
+    return_spec = fields.Field(attribute='return_spec', column_name='退货规格')
+    return_qty = fields.Field(attribute='return_qty', column_name='退货数量')
+    refund_amount = fields.Field(attribute='refund_amount', column_name='退款金额')
+    refund_type = fields.Field(attribute='refund_type', column_name='退款方式')
+    reason = fields.Field(attribute='reason', column_name='退货原因')
+    refund_only_reason = fields.Field(attribute='refund_only_reason', column_name='仅退款原因')
+    tracking_no = fields.Field(attribute='tracking_no', column_name='物流单号')
+    shipping_fee = fields.Field(attribute='shipping_fee', column_name='运费')
+    description = fields.Field(attribute='description', column_name='情况说明')
+    remark = fields.Field(attribute='remark', column_name='备注')
+
+    class Meta:
+        model = ReturnOrder
+        exclude = ('id', 'product', 'store', 'screenshot') # 排除原始ID和图片
+        export_order = ('order_no', 'create_time', 'store_name', 'product_name', 'refund_type', 'refund_amount', 'reason')

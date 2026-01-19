@@ -117,17 +117,51 @@ class ReturnOrder(models.Model):
     order_no = models.CharField("线下售后单号", max_length=50, unique=True, editable=False)
     create_time = models.DateTimeField("提交退货时间", auto_now_add=True)
 
+    # 1. 退货商品和门店 (配置 autocomplete_fields 后会自动变成搜索框)
     product = models.ForeignKey(Product, on_delete=models.PROTECT, verbose_name="退货商品 (必选)")
     store = models.ForeignKey(Store, on_delete=models.PROTECT, verbose_name="退货门店 (必选)")
     
     return_spec = models.CharField("退货规格", max_length=100, help_text="实际退回来的规格")
     return_qty = models.IntegerField("退货数量", default=1)
     refund_amount = models.DecimalField("退款金额", max_digits=10, decimal_places=2)
-    reason = models.TextField("退货原因")
-    tracking_no = models.CharField("退货物流单号", max_length=100, blank=True)
+
+    # --- 新增：退款方式 ---
+    REFUND_TYPE_CHOICES = [
+        ('退货退款', '退货退款'),
+        ('仅退款', '仅退款'),
+    ]
+    refund_type = models.CharField("退款方式", max_length=20, choices=REFUND_TYPE_CHOICES, default='退货退款')
+
+    # --- 修改：退货原因 (5个选项) ---
+    REASON_CHOICES = [
+        ('顾客不喜欢要求退货', '顾客不喜欢要求退货'),
+        ('店长要求退货', '店长要求退货'),
+        ('商品质量问题', '商品质量问题'),
+        ('厂家发错货', '厂家发错货'),
+        ('店长要求换货', '店长要求换货'),
+        ('商品收到货破损', '商品收到货破损'),
+    ]
+    reason = models.CharField("退货原因", max_length=50, choices=REASON_CHOICES, default='顾客不喜欢要求退货')
+
+    # --- 新增：仅退款原因 (3个选项) ---
+    REFUND_ONLY_CHOICES = [
+        ('厂家漏发少发或者未发货', '厂家漏发少发或者未发货'),
+        ('店长要求仅退款', '店长要求仅退款'),
+        ('货品价值过低不适合做退货处理', '货品价值过低不适合做退货处理'),
+    ]
+    refund_only_reason = models.CharField("仅退款原因", max_length=50, choices=REFUND_ONLY_CHOICES, blank=True, null=True, help_text="选择'仅退款'时必填")
+
+    # --- 隐形组 (仅退款时隐藏) ---
+    tracking_no = models.CharField("退货物流单号", max_length=100, blank=True, null=True)
     shipping_fee = models.DecimalField("退货运费", max_digits=6, decimal_places=2, default=0)
-    screenshot = models.ImageField("退货截图", upload_to='returns/', blank=True)
+    
+    # 截图部分 (增加URL支持)
+    screenshot = models.ImageField("退货截图", upload_to='returns/', blank=True, null=True)
+    screenshot_url = models.URLField("或输入截图URL", blank=True, help_text="支持粘贴")
+
     description = models.TextField("退货情况说明", blank=True)
+    
+    # 备注
     remark = models.TextField("备注", blank=True)
 
     def save(self, *args, **kwargs):
@@ -135,6 +169,17 @@ class ReturnOrder(models.Model):
             now_str = datetime.datetime.now().strftime("%Y%m%d%H%M")
             random_str = str(random.randint(1000, 9999))
             self.order_no = f"RET{now_str}{random_str}"
+        
+        # 自动下载截图
+        if not self.screenshot and self.screenshot_url:
+            try:
+                response = requests.get(self.screenshot_url, stream=True)
+                if response.status_code == 200:
+                    file_name = f"return_screen_{uuid.uuid4().hex[:8]}.jpg"
+                    self.screenshot.save(file_name, ContentFile(response.content), save=False)
+            except Exception as e:
+                print(f"截图下载失败: {e}")
+
         super().save(*args, **kwargs)
 
     class Meta:

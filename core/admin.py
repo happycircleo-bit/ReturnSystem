@@ -1,7 +1,10 @@
 from django.contrib import admin
+from django.forms import Textarea 
+# --- 关键修复：必须显式导入 django.db.models，不然第24行找不到 models.TextField ---
+from django.db import models  
 from import_export.admin import ImportExportModelAdmin
-from import_export.formats import base_formats # <--- 引入格式控制
-from .resources import ProductResource, StoreResource
+from import_export.formats import base_formats 
+from .resources import ProductResource, StoreResource, ReturnOrderResource
 from .models import Product, Store, ReturnOrder
 
 # --- 1. 产品后台 ---
@@ -13,15 +16,12 @@ class ProductAdmin(ImportExportModelAdmin):
     list_filter = ('platform', 'category', 'anchor', 'sale_time')
     search_fields = ('name', 'product_id', 'product_code')
 
-    # 加载JS
     class Media:
         js = ('js/admin_paste.js',)
-        # 这是新增的 CSS (去下划线的)
         css = {
             'all': ('css/admin_style.css',)
         }
 
-    # --- 关键修改：只允许导出 XLSX，这样下拉框就默认选中它了 ---
     def get_export_formats(self):
         return [base_formats.XLSX]
 
@@ -34,16 +34,39 @@ class StoreAdmin(ImportExportModelAdmin):
     list_display = ('store_code', 'name', 'manager_name', 'branch', 'platform')
     list_filter = ('branch', 'platform')
     search_fields = ('store_code', 'name', 'manager_name')
+     # --- 新增：让门店表也加载去下划线的样式 ---
+    class Media:
+        css = {
+            'all': ('css/admin_style.css',)
+        }
 
-    # --- 关键修改：门店也只允许 XLSX ---
     def get_export_formats(self):
         return [base_formats.XLSX]
 
 
 # --- 3. 售后后台 ---
 @admin.register(ReturnOrder)
-class ReturnOrderAdmin(admin.ModelAdmin):
-    list_display = ('order_no', 'create_time', 'store', 'product', 'return_qty', 'refund_amount')
-    list_filter = ('create_time', 'store__branch')
+class ReturnOrderAdmin(ImportExportModelAdmin):
+    resource_class = ReturnOrderResource
+    
+    # 启用搜索框自动补全
+    autocomplete_fields = ['product', 'store']
+
+    list_display = ('order_no', 'create_time', 'store', 'product', 'refund_type', 'refund_amount')
+    list_filter = ('create_time', 'refund_type')
     search_fields = ('order_no', 'tracking_no', 'store__name', 'product__name')
     readonly_fields = ('order_no', 'create_time')
+
+    # 控制备注框的大小 (这里用到了 models.TextField，所以顶部必须导入 models)
+    formfield_overrides = {
+        models.TextField: {'widget': Textarea(attrs={'rows': 2, 'cols': 40})},
+    }
+
+    class Media:
+        js = ('js/admin_return.js',)
+        css = {
+            'all': ('css/admin_style.css',)
+        }
+    
+    def get_export_formats(self):
+        return [base_formats.XLSX]

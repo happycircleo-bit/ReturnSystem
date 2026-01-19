@@ -1,10 +1,135 @@
-/* 1. 针对表格里的所有链接 (th 和 td 里的 a 标签) */
+/* === 全局样式：去掉列表页下划线 === */
 #result_list th a, 
-#result_list td a,
-.results a {
-    text-decoration: none !important; /* 强制去掉下划线 */
-    border-bottom: none !important;   /* 有些版本是用边框模拟的，也去掉 */
-    background-image: none !important; /* 防止用背景图做下划线 */
+#result_list td a {
+    text-decoration: none !important;
+}
+#result_list th a:hover, 
+#result_list td a:hover {
+    text-decoration: underline !important;
 }
 
 
+/* --- 1. Select2 搜索框行为优化 (自适应宽度版) --- */
+.model-returnorder .select2-selection__arrow { display: none !important; }
+.select2-results__message { display: none !important; }
+
+/* 
+   关键修改：宽度不再是固定 600px
+   而是 calc(100% - 40px) —— 这里的 wrapper 是紧跟在 label 后面的，
+   所以设为 100% 会掉下去，设为 calc 刚好填满右边 
+*/
+.model-returnorder .related-widget-wrapper {
+    width: calc(100% - 40px) !important; 
+    max-width: 100%;
+    display: inline-block;
+    box-sizing: border-box;
+}
+
+/* 输入框本体：跟随父容器宽度 */
+.model-returnorder .select2-container {
+    width: 100% !important; /* 强制填满 wrapper */
+}
+
+.model-returnorder .select2-container .select2-selection--single {
+    height: 38px !important;
+    border: 1px solid #ccc !important;
+    border-radius: 4px !important;
+    display: flex; align-items: center;
+    box-sizing: border-box;
+    width: 100% !important;
+}
+.model-returnorder .select2-container .select2-selection--single .select2-selection__rendered {
+    line-height: 38px !important; padding-left: 10px !important; font-size: 14px;
+}
+/* 下拉列表宽度：跟随输入框 */
+.select2-container--default .select2-dropdown { width: 100% !important; }
+.model-returnorder .related-widget-wrapper-link { display: none !important; }
+
+
+/* --- 2. 详情表格样式 (自适应宽度 + 左右布局) --- */
+
+/* 
+   容器关键修改：
+   margin-left: 170px (避开左侧 Label)
+   width: calc(100% - 190px) (减去左边距 + 右边留白)
+   这样就能自动延伸到页面最右边了
+*/
+.info-box-container {
+    margin-left: 170px; 
+    margin-top: 5px;  
+    margin-bottom: 30px;
+    width: calc(100% - 190px) !important; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    border: 1px solid #79aec8; 
+    background: #fff;
+    box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+    .info-box-container { margin-left: 0; width: 95% !important; }
+}
+
+/* 顶部通栏标题 */
+.info-main-header {
+    background: #79aec8;
+    color: #fff;
+    padding: 10px 15px;
+    font-weight: bold;
+    font-size: 14px;
+    text-align: left;
+}
+
+.info-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+/* 字段名：居中对齐 */
+.info-label {
+    background: #f4f4f4;
+    color: #666;
+    font-weight: bold;
+    padding: 6px 5px;
+    border-bottom: 1px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+    width: 80px; /* 左侧字段名保持窄一点 */
+    text-align: center !important; 
+}
+
+/* 字段值 */
+.info-value {
+    background: #fff;
+    color: #333;
+    padding: 6px 10px;
+    border-bottom: 1px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+    vertical-align: middle;
+}
+
+/* --- 右侧图片区域 --- */
+.info-img-box {
+    width: 200px; /* 稍微加宽一点图片区域 */
+    border-left: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.info-img-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    overflow: hidden;
+}
+
+/* --- 备注框也要跟随变宽 --- */
+.model-returnorder textarea#id_remark {
+    height: auto !important; 
+    min-height: 60px; 
+    width: calc(100% - 40px) !important; /* 和输入框保持一致 */
+    box-sizing: border-box;
+}
