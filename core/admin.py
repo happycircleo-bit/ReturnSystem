@@ -31,9 +31,9 @@ class ProductAdmin(ImportExportModelAdmin):
 class StoreAdmin(ImportExportModelAdmin):
     resource_class = StoreResource
 
-    list_display = ('store_code', 'name', 'manager_name', 'branch', 'platform')
+    list_display = ('name','store_code', 'manager_name','manager_id','manager_phone','pickup_address' , 'platform')
     list_filter = ('branch', 'platform')
-    search_fields = ('store_code', 'name', 'manager_name')
+    search_fields = ('store_code', 'name', 'manager_phone','manager_name')
      # --- 新增：让门店表也加载去下划线的样式 ---
     class Media:
         css = {
